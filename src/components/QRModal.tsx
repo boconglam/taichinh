@@ -14,7 +14,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import type { TranslationDict } from '../i18n/translations';
+import { formatCurrencyInWords, type TranslationDict } from '../i18n/translations';
 import {
   buildBankTransferDeepLink,
   buildVietQrPayload,
@@ -26,7 +26,7 @@ import {
   type BankOption,
   type ParsedQrPayment,
 } from '../lib/qrUtils';
-import type { UserPrivateInfo } from '../types/finance';
+import type { CurrencyCode, UserPrivateInfo } from '../types/finance';
 
 interface Props {
   isOpen: boolean;
@@ -36,6 +36,7 @@ interface Props {
   syncingBanks: boolean;
   onSyncBanks: () => void;
   onUpdatePrivateInfo: (patch: Partial<UserPrivateInfo>) => void;
+  currency: CurrencyCode;
   t: TranslationDict;
   onCreateTransactionFromQr: (parsed: ParsedQrPayment) => void;
 }
@@ -50,6 +51,7 @@ export const QRModal: React.FC<Props> = ({
   syncingBanks,
   onSyncBanks,
   onUpdatePrivateInfo,
+  currency,
   t,
   onCreateTransactionFromQr,
 }) => {
@@ -370,6 +372,11 @@ export const QRModal: React.FC<Props> = ({
                   onChange={(e) => setAmount(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-sm font-mono text-slate-900 dark:text-zinc-100"
                 />
+                {Number(amount) > 0 && (
+                  <p className="mt-1 text-[11px] italic text-teal-700 dark:text-teal-400 leading-snug">
+                    {formatCurrencyInWords(Number(amount), currency, t.langCode)}
+                  </p>
+                )}
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
@@ -581,6 +588,13 @@ export const QRModal: React.FC<Props> = ({
                   </div>
                 </div>
 
+                {displayAmount > 0 && (
+                  <div className="text-[11px] italic text-teal-700 dark:text-teal-400 leading-snug">
+                    {t.amountInWordsLabel}:{' '}
+                    {formatCurrencyInWords(displayAmount, currency, t.langCode)}
+                  </div>
+                )}
+
                 {parsedResult.recipientName && (
                   <div className="text-xs text-slate-600 dark:text-zinc-300">
                     {t.recipientNameLabel}: <span className="font-medium">{parsedResult.recipientName}</span>
@@ -666,6 +680,11 @@ export const QRModal: React.FC<Props> = ({
                       {displayAmount > 0 ? displayAmount.toLocaleString() : 'N/A'}
                     </span>
                   </div>
+                  {displayAmount > 0 && (
+                    <div className="text-right text-[11px] italic text-teal-700 dark:text-teal-400 leading-snug">
+                      ({formatCurrencyInWords(displayAmount, currency, t.langCode)})
+                    </div>
+                  )}
                   <div className="flex justify-between gap-2">
                     <span className="text-slate-500 dark:text-zinc-400">{t.note}:</span>
                     <span className="text-slate-700 dark:text-zinc-300 truncate max-w-[220px]">

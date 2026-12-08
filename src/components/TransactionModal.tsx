@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import type { TranslationDict } from '../i18n/translations';
+import { formatCurrencyInWords, type TranslationDict } from '../i18n/translations';
 import {
   SCHEMA_LIMITS,
+  type CurrencyCode,
   type FamilyMember,
   type PaymentMethod,
   type Transaction,
@@ -17,6 +18,7 @@ interface Props {
   editingTx: Transaction | null;
   prefill?: { amount?: number | null; note?: string; scope?: TransactionScope } | null;
   familyMembers: FamilyMember[];
+  currency: CurrencyCode;
   t: TranslationDict;
 }
 
@@ -46,6 +48,7 @@ export const TransactionModal: React.FC<Props> = ({
   editingTx,
   prefill,
   familyMembers,
+  currency,
   t,
 }) => {
   const [scope, setScope] = useState<TransactionScope>('personal');
@@ -186,37 +189,45 @@ export const TransactionModal: React.FC<Props> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
-                {t.amount}
-              </label>
-              <input
-                type="number"
-                required
-                min={1}
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-sm font-mono text-slate-900 dark:text-zinc-100"
-              />
+          <div className="space-y-2">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                  {t.amount}
+                </label>
+                <input
+                  type="number"
+                  required
+                  min={1}
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-sm font-mono text-slate-900 dark:text-zinc-100"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                  {t.date}
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-sm font-mono text-slate-900 dark:text-zinc-100"
+                />
+              </div>
             </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
-                {t.date}
-              </label>
-              <input
-                type="date"
-                required
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-sm font-mono text-slate-900 dark:text-zinc-100"
-              />
-            </div>
+            {Number(amount) > 0 && (
+              <p className="text-xs italic text-teal-700 dark:text-teal-400 leading-snug">
+                {t.amountInWordsLabel}:{' '}
+                {formatCurrencyInWords(Number(amount), currency, t.langCode)}
+              </p>
+            )}
           </div>
 
           {scope === 'business' && type === 'income' && (
-            <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400">
                 {t.cogsLabel}
               </label>
               <input
@@ -226,6 +237,12 @@ export const TransactionModal: React.FC<Props> = ({
                 onChange={(e) => setCogs(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-sm font-mono text-slate-900 dark:text-zinc-100"
               />
+              {Number(cogs) > 0 && (
+                <p className="text-[11px] italic text-slate-500 dark:text-zinc-400 leading-snug">
+                  {t.amountInWordsLabel}:{' '}
+                  {formatCurrencyInWords(Number(cogs), currency, t.langCode)}
+                </p>
+              )}
             </div>
           )}
 

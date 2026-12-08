@@ -8,7 +8,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
-import { formatCurrency, type TranslationDict } from '../i18n/translations';
+import { formatCurrency, formatCurrencyInWords, type TranslationDict } from '../i18n/translations';
 import {
   SCHEMA_LIMITS,
   type CurrencyCode,
@@ -190,15 +190,22 @@ export const DebtsRemindersView: React.FC<Props> = ({
             onChange={(e) => setCounterparty(e.target.value)}
             className="px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-xs"
           />
-          <input
-            type="number"
-            required
-            min={1}
-            placeholder={t.totalAmount}
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-xs font-mono"
-          />
+          <div>
+            <input
+              type="number"
+              required
+              min={1}
+              placeholder={t.totalAmount}
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-xs font-mono"
+            />
+            {Number(amount) > 0 && (
+              <div className="mt-1 text-[11px] italic text-teal-700 dark:text-teal-400 leading-snug">
+                {formatCurrencyInWords(Number(amount), currency, t.langCode)}
+              </div>
+            )}
+          </div>
           <input
             type="date"
             required
@@ -266,8 +273,15 @@ export const DebtsRemindersView: React.FC<Props> = ({
                     <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-700 dark:text-zinc-300">
                       {formatCurrency(d.amount, currency, hideAmounts)}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-slate-900 dark:text-zinc-100">
-                      {formatCurrency(remaining, currency, hideAmounts)}
+                    <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <div className="font-mono tabular-nums font-semibold text-slate-900 dark:text-zinc-100">
+                        {formatCurrency(remaining, currency, hideAmounts)}
+                      </div>
+                      {!hideAmounts && (
+                        <div className="text-[11px] italic text-slate-500 dark:text-zinc-400 max-w-[200px] ml-auto truncate">
+                          {formatCurrencyInWords(remaining, currency, t.langCode, hideAmounts)}
+                        </div>
+                      )}
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
                       {d.status === 'paid' ? (
@@ -347,6 +361,12 @@ export const DebtsRemindersView: React.FC<Props> = ({
                 onChange={(e) => setPayInput(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-sm"
               />
+              {Number(payInput) > 0 && (
+                <p className="mt-1 text-xs italic text-teal-700 dark:text-teal-400 leading-snug">
+                  {t.amountInWordsLabel}:{' '}
+                  {formatCurrencyInWords(Number(payInput), currency, t.langCode)}
+                </p>
+              )}
             </div>
             <div className="flex justify-end gap-2">
               <button

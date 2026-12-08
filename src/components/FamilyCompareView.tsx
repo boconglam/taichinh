@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, Trash2, Users } from 'lucide-react';
-import { formatCurrency, type TranslationDict } from '../i18n/translations';
+import { formatCurrency, formatCurrencyInWords, type TranslationDict } from '../i18n/translations';
 import { SCHEMA_LIMITS, type CurrencyCode, type FamilyMember, type Transaction } from '../types/finance';
 import { FamilyComparisonChart } from './Charts';
 
@@ -87,18 +87,33 @@ export const FamilyCompareView: React.FC<Props> = ({
           <div className="text-xl font-semibold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
             {formatCurrency(summary.totalIncome, currency, hideAmounts)}
           </div>
+          {!hideAmounts && (
+            <div className="text-[11px] italic text-slate-500 dark:text-zinc-400 leading-snug">
+              {formatCurrencyInWords(summary.totalIncome, currency, t.langCode, hideAmounts)}
+            </div>
+          )}
         </div>
         <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 space-y-1">
           <span className="text-xs text-slate-500 dark:text-zinc-400">{t.householdSpendTotal}</span>
           <div className="text-xl font-semibold font-mono tabular-nums text-rose-600 dark:text-rose-400">
             {formatCurrency(summary.totalSpend, currency, hideAmounts)}
           </div>
+          {!hideAmounts && (
+            <div className="text-[11px] italic text-slate-500 dark:text-zinc-400 leading-snug">
+              {formatCurrencyInWords(summary.totalSpend, currency, t.langCode, hideAmounts)}
+            </div>
+          )}
         </div>
         <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 space-y-1">
           <span className="text-xs text-slate-500 dark:text-zinc-400">{t.householdSurplus}</span>
           <div className="text-xl font-semibold font-mono tabular-nums text-slate-900 dark:text-zinc-100">
             {formatCurrency(summary.surplus, currency, hideAmounts)}
           </div>
+          {!hideAmounts && (
+            <div className="text-[11px] italic text-slate-500 dark:text-zinc-400 leading-snug">
+              {formatCurrencyInWords(summary.surplus, currency, t.langCode, hideAmounts)}
+            </div>
+          )}
         </div>
         <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 space-y-1">
           <span className="text-xs text-slate-500 dark:text-zinc-400">{t.savingsRate}</span>
@@ -129,24 +144,38 @@ export const FamilyCompareView: React.FC<Props> = ({
             onChange={(e) => setRelation(e.target.value)}
             className="px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-xs"
           />
-          <input
-            type="number"
-            required
-            min={0}
-            placeholder={t.monthlyIncome}
-            value={monthlyIncome}
-            onChange={(e) => setMonthlyIncome(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-xs font-mono"
-          />
-          <input
-            type="number"
-            required
-            min={0}
-            placeholder={t.monthlyBudget}
-            value={monthlyBudget}
-            onChange={(e) => setMonthlyBudget(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-xs font-mono"
-          />
+          <div>
+            <input
+              type="number"
+              required
+              min={0}
+              placeholder={t.monthlyIncome}
+              value={monthlyIncome}
+              onChange={(e) => setMonthlyIncome(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-xs font-mono"
+            />
+            {Number(monthlyIncome) > 0 && (
+              <div className="mt-1 text-[11px] italic text-teal-700 dark:text-teal-400 leading-snug">
+                {formatCurrencyInWords(Number(monthlyIncome), currency, t.langCode)}
+              </div>
+            )}
+          </div>
+          <div>
+            <input
+              type="number"
+              required
+              min={0}
+              placeholder={t.monthlyBudget}
+              value={monthlyBudget}
+              onChange={(e) => setMonthlyBudget(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-xs font-mono"
+            />
+            {Number(monthlyBudget) > 0 && (
+              <div className="mt-1 text-[11px] italic text-teal-700 dark:text-teal-400 leading-snug">
+                {formatCurrencyInWords(Number(monthlyBudget), currency, t.langCode)}
+              </div>
+            )}
+          </div>
           <div className="flex gap-2">
             <button
               type="submit"

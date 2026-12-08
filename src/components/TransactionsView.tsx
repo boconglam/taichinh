@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { formatCurrency, type TranslationDict } from '../i18n/translations';
+import { formatCurrency, formatCurrencyInWords, type TranslationDict } from '../i18n/translations';
 import type { CurrencyCode, Transaction } from '../types/finance';
 
 interface Props {
@@ -66,12 +66,19 @@ export const TransactionsView: React.FC<Props> = ({
               {t.budgetUsed}: {budgetPct.toFixed(1)}%
             </p>
           </div>
-          <div className="text-sm font-mono tabular-nums text-slate-900 dark:text-zinc-100">
-            <span>{formatCurrency(currentMonthSpend, currency, hideAmounts)}</span>
-            <span className="mx-1.5 text-slate-400">/</span>
-            <span className="text-slate-500 dark:text-zinc-400">
-              {formatCurrency(monthlyBudget, currency, hideAmounts)}
-            </span>
+          <div className="text-right">
+            <div className="text-sm font-mono tabular-nums text-slate-900 dark:text-zinc-100">
+              <span>{formatCurrency(currentMonthSpend, currency, hideAmounts)}</span>
+              <span className="mx-1.5 text-slate-400">/</span>
+              <span className="text-slate-500 dark:text-zinc-400">
+                {formatCurrency(monthlyBudget, currency, hideAmounts)}
+              </span>
+            </div>
+            {!hideAmounts && (
+              <div className="text-[11px] italic text-slate-500 dark:text-zinc-400 mt-0.5">
+                {formatCurrencyInWords(currentMonthSpend, currency, t.langCode, hideAmounts)}
+              </div>
+            )}
           </div>
         </div>
         <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
@@ -198,15 +205,22 @@ export const TransactionsView: React.FC<Props> = ({
                     <td className="py-3 px-4 text-slate-600 dark:text-zinc-400 max-w-xs truncate">
                       {tx.note || '-'}
                     </td>
-                    <td
-                      className={`py-3 px-4 text-right font-mono tabular-nums font-medium whitespace-nowrap ${
-                        tx.type === 'income'
-                          ? 'text-emerald-600 dark:text-emerald-400'
-                          : 'text-rose-600 dark:text-rose-400'
-                      }`}
-                    >
-                      {tx.type === 'income' ? '+' : '-'}
-                      {formatCurrency(tx.amount, currency, hideAmounts)}
+                    <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <div
+                        className={`font-mono tabular-nums font-medium ${
+                          tx.type === 'income'
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-rose-600 dark:text-rose-400'
+                        }`}
+                      >
+                        {tx.type === 'income' ? '+' : '-'}
+                        {formatCurrency(tx.amount, currency, hideAmounts)}
+                      </div>
+                      {!hideAmounts && (
+                        <div className="text-[11px] italic text-slate-500 dark:text-zinc-400 max-w-[220px] ml-auto truncate">
+                          {formatCurrencyInWords(tx.amount, currency, t.langCode, hideAmounts)}
+                        </div>
+                      )}
                     </td>
                     {canEdit && (
                       <td className="py-3 px-5 text-right whitespace-nowrap">

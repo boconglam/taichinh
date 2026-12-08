@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, PackagePlus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
-import { formatCurrency, type TranslationDict } from '../i18n/translations';
+import { formatCurrency, formatCurrencyInWords, type TranslationDict } from '../i18n/translations';
 import { SCHEMA_LIMITS, type CurrencyCode, type InventoryItem, type Transaction } from '../types/finance';
 
 interface Props {
@@ -90,18 +90,33 @@ export const BusinessInventoryView: React.FC<Props> = ({
           <div className="text-lg font-semibold font-mono tabular-nums text-slate-900 dark:text-zinc-100">
             {formatCurrency(profitStats.grossRevenue, currency, hideAmounts)}
           </div>
+          {!hideAmounts && (
+            <div className="text-[11px] italic text-slate-500 dark:text-zinc-400 leading-snug">
+              {formatCurrencyInWords(profitStats.grossRevenue, currency, t.langCode, hideAmounts)}
+            </div>
+          )}
         </div>
         <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 space-y-1">
           <span className="text-xs text-slate-500 dark:text-zinc-400">{t.totalCogs}</span>
           <div className="text-lg font-semibold font-mono tabular-nums text-amber-600 dark:text-amber-400">
             {formatCurrency(profitStats.totalCogs, currency, hideAmounts)}
           </div>
+          {!hideAmounts && (
+            <div className="text-[11px] italic text-slate-500 dark:text-zinc-400 leading-snug">
+              {formatCurrencyInWords(profitStats.totalCogs, currency, t.langCode, hideAmounts)}
+            </div>
+          )}
         </div>
         <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 space-y-1">
           <span className="text-xs text-slate-500 dark:text-zinc-400">{t.operatingExpenses}</span>
           <div className="text-lg font-semibold font-mono tabular-nums text-rose-600 dark:text-rose-400">
             {formatCurrency(profitStats.opExpenses, currency, hideAmounts)}
           </div>
+          {!hideAmounts && (
+            <div className="text-[11px] italic text-slate-500 dark:text-zinc-400 leading-snug">
+              {formatCurrencyInWords(profitStats.opExpenses, currency, t.langCode, hideAmounts)}
+            </div>
+          )}
         </div>
         <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 space-y-1">
           <span className="text-xs text-slate-500 dark:text-zinc-400">{t.netProfit}</span>
@@ -114,6 +129,11 @@ export const BusinessInventoryView: React.FC<Props> = ({
           >
             {formatCurrency(profitStats.netProfit, currency, hideAmounts)}
           </div>
+          {!hideAmounts && (
+            <div className="text-[11px] italic text-slate-500 dark:text-zinc-400 leading-snug">
+              {formatCurrencyInWords(profitStats.netProfit, currency, t.langCode, hideAmounts)}
+            </div>
+          )}
         </div>
         <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 space-y-1">
           <span className="text-xs text-slate-500 dark:text-zinc-400">{t.profitMargin}</span>
@@ -162,24 +182,38 @@ export const BusinessInventoryView: React.FC<Props> = ({
               onChange={(e) => setName(e.target.value)}
               className="px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs"
             />
-            <input
-              type="number"
-              required
-              min={0}
-              placeholder={t.costPrice}
-              value={costPrice}
-              onChange={(e) => setCostPrice(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono"
-            />
-            <input
-              type="number"
-              required
-              min={0}
-              placeholder={t.sellPrice}
-              value={sellPrice}
-              onChange={(e) => setSellPrice(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono"
-            />
+            <div>
+              <input
+                type="number"
+                required
+                min={0}
+                placeholder={t.costPrice}
+                value={costPrice}
+                onChange={(e) => setCostPrice(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono"
+              />
+              {Number(costPrice) > 0 && (
+                <div className="mt-1 text-[11px] italic text-teal-700 dark:text-teal-400 leading-snug">
+                  {formatCurrencyInWords(Number(costPrice), currency, t.langCode)}
+                </div>
+              )}
+            </div>
+            <div>
+              <input
+                type="number"
+                required
+                min={0}
+                placeholder={t.sellPrice}
+                value={sellPrice}
+                onChange={(e) => setSellPrice(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono"
+              />
+              {Number(sellPrice) > 0 && (
+                <div className="mt-1 text-[11px] italic text-teal-700 dark:text-teal-400 leading-snug">
+                  {formatCurrencyInWords(Number(sellPrice), currency, t.langCode)}
+                </div>
+              )}
+            </div>
             <input
               type="number"
               required
@@ -361,12 +395,25 @@ export const BusinessInventoryView: React.FC<Props> = ({
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-sm"
               />
             </div>
-            <div className="text-xs font-mono text-slate-600 dark:text-zinc-300">
-              {t.grossRevenue}:{' '}
-              {formatCurrency(
-                saleItem.sellPrice * Math.max(1, Number(qtyInput) || 1),
-                currency,
-                hideAmounts
+            <div className="space-y-0.5">
+              <div className="text-xs font-mono text-slate-600 dark:text-zinc-300">
+                {t.grossRevenue}:{' '}
+                {formatCurrency(
+                  saleItem.sellPrice * Math.max(1, Number(qtyInput) || 1),
+                  currency,
+                  hideAmounts
+                )}
+              </div>
+              {!hideAmounts && (
+                <div className="text-[11px] italic text-teal-700 dark:text-teal-400">
+                  {t.amountInWordsLabel}:{' '}
+                  {formatCurrencyInWords(
+                    saleItem.sellPrice * Math.max(1, Number(qtyInput) || 1),
+                    currency,
+                    t.langCode,
+                    hideAmounts
+                  )}
+                </div>
               )}
             </div>
             <div className="flex justify-end gap-2">

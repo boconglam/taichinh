@@ -15,7 +15,7 @@ import {
   Trash2,
   UserCheck,
 } from 'lucide-react';
-import type { TranslationDict } from '../i18n/translations';
+import { formatCurrencyInWords, type TranslationDict } from '../i18n/translations';
 import {
   hasBackupPin,
   hasRegisteredBiometric,
@@ -260,10 +260,18 @@ export const SettingsView: React.FC<Props> = ({
           </select>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-zinc-800">
-          <span className="text-sm font-medium text-slate-900 dark:text-zinc-100">
-            {t.personalBudgetLabel}
-          </span>
+        <div className="flex flex-wrap items-start justify-between gap-3 pt-4 border-t border-slate-100 dark:border-zinc-800">
+          <div>
+            <span className="text-sm font-medium text-slate-900 dark:text-zinc-100">
+              {t.personalBudgetLabel}
+            </span>
+            {profile.monthlyBudget > 0 && (
+              <div className="text-[11px] italic text-slate-500 dark:text-zinc-400 mt-0.5">
+                {t.amountInWordsLabel}:{' '}
+                {formatCurrencyInWords(profile.monthlyBudget, profile.currency, t.langCode)}
+              </div>
+            )}
+          </div>
           <input
             type="number"
             min={0}

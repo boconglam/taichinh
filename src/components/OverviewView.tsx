@@ -12,7 +12,7 @@ import {
   TrendingUp,
   X,
 } from 'lucide-react';
-import { formatCurrency, type TranslationDict } from '../i18n/translations';
+import { formatCurrency, formatCurrencyInWords, type TranslationDict } from '../i18n/translations';
 import { exportReportToExcel, exportReportToPdf } from '../lib/exportReports';
 import { buildVietQrPayload, renderQrToDataUrl, type BankOption } from '../lib/qrUtils';
 import {
@@ -298,6 +298,11 @@ export const OverviewView: React.FC<Props> = ({
           <div className="text-2xl font-semibold font-mono tabular-nums text-slate-900 dark:text-zinc-100">
             {formatCurrency(metrics.netBalance, currency, hideAmounts)}
           </div>
+          {!hideAmounts && (
+            <div className="text-[11px] italic text-slate-500 dark:text-zinc-400 leading-snug">
+              {formatCurrencyInWords(metrics.netBalance, currency, t.langCode, hideAmounts)}
+            </div>
+          )}
           <div className="text-xs text-slate-500 dark:text-zinc-400">{periodLabel}</div>
         </div>
 
@@ -308,6 +313,11 @@ export const OverviewView: React.FC<Props> = ({
           <div className="text-2xl font-semibold font-mono tabular-nums text-rose-600 dark:text-rose-400">
             {formatCurrency(metrics.personalSpend, currency, hideAmounts)}
           </div>
+          {!hideAmounts && (
+            <div className="text-[11px] italic text-slate-500 dark:text-zinc-400 leading-snug">
+              {formatCurrencyInWords(metrics.personalSpend, currency, t.langCode, hideAmounts)}
+            </div>
+          )}
           <div className="text-xs text-slate-500 dark:text-zinc-400">{t.scopePersonal}</div>
         </div>
 
@@ -318,6 +328,11 @@ export const OverviewView: React.FC<Props> = ({
           <div className="text-2xl font-semibold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
             {formatCurrency(metrics.bizNetProfit, currency, hideAmounts)}
           </div>
+          {!hideAmounts && (
+            <div className="text-[11px] italic text-slate-500 dark:text-zinc-400 leading-snug">
+              {formatCurrencyInWords(metrics.bizNetProfit, currency, t.langCode, hideAmounts)}
+            </div>
+          )}
           <div className="text-xs text-slate-500 dark:text-zinc-400">{t.scopeBusiness}</div>
         </div>
 
@@ -720,15 +735,22 @@ export const OverviewView: React.FC<Props> = ({
                     <td className="py-3 px-4 text-slate-600 dark:text-zinc-400 max-w-xs truncate">
                       {tx.note || '-'}
                     </td>
-                    <td
-                      className={`py-3 px-5 text-right font-mono tabular-nums font-medium whitespace-nowrap ${
-                        tx.type === 'income'
-                          ? 'text-emerald-600 dark:text-emerald-400'
-                          : 'text-rose-600 dark:text-rose-400'
-                      }`}
-                    >
-                      {tx.type === 'income' ? '+' : '-'}
-                      {formatCurrency(tx.amount, currency, hideAmounts)}
+                    <td className="py-3 px-5 text-right whitespace-nowrap">
+                      <div
+                        className={`font-mono tabular-nums font-medium ${
+                          tx.type === 'income'
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-rose-600 dark:text-rose-400'
+                        }`}
+                      >
+                        {tx.type === 'income' ? '+' : '-'}
+                        {formatCurrency(tx.amount, currency, hideAmounts)}
+                      </div>
+                      {!hideAmounts && (
+                        <div className="text-[11px] italic text-slate-500 dark:text-zinc-400 max-w-[220px] ml-auto truncate">
+                          {formatCurrencyInWords(tx.amount, currency, t.langCode, hideAmounts)}
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ))}

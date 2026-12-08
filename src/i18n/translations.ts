@@ -1,4 +1,5 @@
 import type { CurrencyCode, LanguageCode } from '../types/finance';
+export { formatCurrencyInWords } from '../lib/numberToWords';
 
 export interface TranslationDict {
   appName: string;
@@ -193,6 +194,8 @@ export interface TranslationDict {
   confirmTransferDone: string;
   openFallbackLink: string;
   transferAmountHint: string;
+  langCode: LanguageCode;
+  amountInWordsLabel: string;
 }
 
 const vi: TranslationDict = {
@@ -390,6 +393,8 @@ const vi: TranslationDict = {
   confirmTransferDone: 'Đã chuyển xong · Ghi sổ quỹ',
   openFallbackLink: 'Mở lại liên kết ngân hàng',
   transferAmountHint: 'Nhập số tiền nếu mã QR chưa có sẵn số tiền',
+  langCode: 'vi',
+  amountInWordsLabel: 'Bằng chữ',
 };
 
 const en: TranslationDict = {
@@ -587,10 +592,13 @@ const en: TranslationDict = {
   confirmTransferDone: 'Transfer Done · Log Entry',
   openFallbackLink: 'Re-open Banking Link',
   transferAmountHint: 'Enter amount if the scanned QR does not include one',
+  langCode: 'en',
+  amountInWordsLabel: 'In words',
 };
 
 const ja: TranslationDict = {
   ...en,
+  langCode: 'ja',
   appName: 'スマート家計・事業帳',
   navOverview: '概要',
   navPersonal: '個人支出',
@@ -628,6 +636,7 @@ const ja: TranslationDict = {
 
 const ko: TranslationDict = {
   ...en,
+  langCode: 'ko',
   appName: '스마트 가계·사업부',
   navOverview: '대시보드',
   navPersonal: '개인 지출',

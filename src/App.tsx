@@ -975,6 +975,7 @@ function MainApp() {
         editingTx={editingTx}
         prefill={txPrefill}
         familyMembers={data.familyMembers}
+        currency={data.profile.currency}
         t={t}
       />
 
@@ -986,6 +987,7 @@ function MainApp() {
         syncingBanks={syncingBanks}
         onSyncBanks={handleSyncBanks}
         onUpdatePrivateInfo={handleUpdatePrivateInfo}
+        currency={data.profile.currency}
         t={t}
         onCreateTransactionFromQr={handleCreateTransactionFromQr}
       />
