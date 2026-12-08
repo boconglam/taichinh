@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, Trash2, Users } from 'lucide-react';
-import { formatCurrency, formatCurrencyInWords, type TranslationDict } from '../i18n/translations';
+import { formatCurrency, formatCurrencyInWords, parseAmountInput, type TranslationDict } from '../i18n/translations';
 import { SCHEMA_LIMITS, type CurrencyCode, type FamilyMember, type Transaction } from '../types/finance';
 import { FamilyComparisonChart } from './Charts';
 
@@ -48,8 +48,8 @@ export const FamilyCompareView: React.FC<Props> = ({
     onSaveMember({
       name: name.trim().slice(0, SCHEMA_LIMITS.MAX_DISPLAY_NAME),
       relation: relation.trim().slice(0, SCHEMA_LIMITS.MAX_RELATION) || 'Thành viên',
-      monthlyIncome: Math.max(0, Number(monthlyIncome) || 0),
-      monthlyBudget: Math.max(0, Number(monthlyBudget) || 0),
+      monthlyIncome: Math.max(0, parseAmountInput(monthlyIncome, currency)),
+      monthlyBudget: Math.max(0, parseAmountInput(monthlyBudget, currency)),
     });
     setName('');
     setRelation('');
@@ -146,33 +146,35 @@ export const FamilyCompareView: React.FC<Props> = ({
           />
           <div>
             <input
-              type="number"
+              type="text"
+              inputMode={currency === 'USD' ? 'decimal' : 'numeric'}
+              autoComplete="off"
               required
-              min={0}
               placeholder={t.monthlyIncome}
               value={monthlyIncome}
-              onChange={(e) => setMonthlyIncome(e.target.value)}
+              onChange={(e) => setMonthlyIncome(e.target.value.replace(/[^0-9.,\s]/g, ''))}
               className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-xs font-mono"
             />
-            {Number(monthlyIncome) > 0 && (
-              <div className="mt-1 text-[11px] italic text-teal-700 dark:text-teal-400 leading-snug">
-                {formatCurrencyInWords(Number(monthlyIncome), currency, t.langCode)}
+            {parseAmountInput(monthlyIncome, currency) > 0 && (
+              <div className="mt-1 text-[11px] italic text-teal-700 dark:text-teal-400 leading-snug break-words">
+                {formatCurrencyInWords(monthlyIncome, currency, t.langCode)}
               </div>
             )}
           </div>
           <div>
             <input
-              type="number"
+              type="text"
+              inputMode={currency === 'USD' ? 'decimal' : 'numeric'}
+              autoComplete="off"
               required
-              min={0}
               placeholder={t.monthlyBudget}
               value={monthlyBudget}
-              onChange={(e) => setMonthlyBudget(e.target.value)}
+              onChange={(e) => setMonthlyBudget(e.target.value.replace(/[^0-9.,\s]/g, ''))}
               className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-xs font-mono"
             />
-            {Number(monthlyBudget) > 0 && (
-              <div className="mt-1 text-[11px] italic text-teal-700 dark:text-teal-400 leading-snug">
-                {formatCurrencyInWords(Number(monthlyBudget), currency, t.langCode)}
+            {parseAmountInput(monthlyBudget, currency) > 0 && (
+              <div className="mt-1 text-[11px] italic text-teal-700 dark:text-teal-400 leading-snug break-words">
+                {formatCurrencyInWords(monthlyBudget, currency, t.langCode)}
               </div>
             )}
           </div>

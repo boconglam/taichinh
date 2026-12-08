@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import { formatCurrencyInWords, type TranslationDict } from '../i18n/translations';
+import { formatCurrencyInWords, parseAmountInput, type TranslationDict } from '../i18n/translations';
 import {
   SCHEMA_LIMITS,
   type CurrencyCode,
@@ -91,9 +91,12 @@ export const TransactionModal: React.FC<Props> = ({
 
   const categories = scope === 'business' ? BUSINESS_CATEGORIES : PERSONAL_CATEGORIES;
 
+  const parsedAmount = parseAmountInput(amount, currency);
+  const parsedCogs = parseAmountInput(cogs, currency);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const numericAmount = Number(amount);
+    const numericAmount = parseAmountInput(amount, currency);
     if (!numericAmount || numericAmount <= 0) return;
 
     onSave(
@@ -102,7 +105,7 @@ export const TransactionModal: React.FC<Props> = ({
         type,
         category: category.slice(0, SCHEMA_LIMITS.MAX_CATEGORY),
         amount: Math.min(SCHEMA_LIMITS.MAX_AMOUNT, numericAmount),
-        cogs: scope === 'business' ? Math.max(0, Number(cogs) || 0) : 0,
+        cogs: scope === 'business' ? Math.max(0, parseAmountInput(cogs, currency)) : 0,
         note: note.slice(0, SCHEMA_LIMITS.MAX_NOTE),
         date,
         paymentMethod,
@@ -196,11 +199,13 @@ export const TransactionModal: React.FC<Props> = ({
                   {t.amount}
                 </label>
                 <input
-                  type="number"
+                  type="text"
+                  inputMode={currency === 'USD' ? 'decimal' : 'numeric'}
+                  autoComplete="off"
                   required
-                  min={1}
                   value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
+                  onChange={(e) => setAmount(e.target.value.replace(/[^0-9.,\s]/g, ''))}
+                  placeholder="0"
                   className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-sm font-mono text-slate-900 dark:text-zinc-100"
                 />
               </div>
@@ -217,10 +222,10 @@ export const TransactionModal: React.FC<Props> = ({
                 />
               </div>
             </div>
-            {Number(amount) > 0 && (
-              <p className="text-xs italic text-teal-700 dark:text-teal-400 leading-snug">
+            {parsedAmount > 0 && (
+              <p className="text-xs italic text-teal-700 dark:text-teal-400 leading-snug break-words">
                 {t.amountInWordsLabel}:{' '}
-                {formatCurrencyInWords(Number(amount), currency, t.langCode)}
+                {formatCurrencyInWords(parsedAmount, currency, t.langCode)}
               </p>
             )}
           </div>
@@ -231,16 +236,18 @@ export const TransactionModal: React.FC<Props> = ({
                 {t.cogsLabel}
               </label>
               <input
-                type="number"
-                min={0}
+                type="text"
+                inputMode={currency === 'USD' ? 'decimal' : 'numeric'}
+                autoComplete="off"
                 value={cogs}
-                onChange={(e) => setCogs(e.target.value)}
+                onChange={(e) => setCogs(e.target.value.replace(/[^0-9.,\s]/g, ''))}
+                placeholder="0"
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-sm font-mono text-slate-900 dark:text-zinc-100"
               />
-              {Number(cogs) > 0 && (
-                <p className="text-[11px] italic text-slate-500 dark:text-zinc-400 leading-snug">
+              {parsedCogs > 0 && (
+                <p className="text-[11px] italic text-slate-500 dark:text-zinc-400 leading-snug break-words">
                   {t.amountInWordsLabel}:{' '}
-                  {formatCurrencyInWords(Number(cogs), currency, t.langCode)}
+                  {formatCurrencyInWords(parsedCogs, currency, t.langCode)}
                 </p>
               )}
             </div>

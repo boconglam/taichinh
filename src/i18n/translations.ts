@@ -1,5 +1,5 @@
 import type { CurrencyCode, LanguageCode } from '../types/finance';
-export { formatCurrencyInWords } from '../lib/numberToWords';
+export { formatCurrencyInWords, parseAmountInput } from '../lib/numberToWords';
 
 export interface TranslationDict {
   appName: string;

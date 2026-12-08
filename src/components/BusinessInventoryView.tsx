@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, PackagePlus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
-import { formatCurrency, formatCurrencyInWords, type TranslationDict } from '../i18n/translations';
+import { formatCurrency, formatCurrencyInWords, parseAmountInput, type TranslationDict } from '../i18n/translations';
 import { SCHEMA_LIMITS, type CurrencyCode, type InventoryItem, type Transaction } from '../types/finance';
 
 interface Props {
@@ -68,8 +68,8 @@ export const BusinessInventoryView: React.FC<Props> = ({
       sku: sku.trim().slice(0, SCHEMA_LIMITS.MAX_SKU),
       name: name.trim().slice(0, SCHEMA_LIMITS.MAX_PRODUCT_NAME),
       category: category.trim().slice(0, SCHEMA_LIMITS.MAX_CATEGORY) || 'General',
-      costPrice: Math.max(0, Number(costPrice) || 0),
-      sellPrice: Math.max(0, Number(sellPrice) || 0),
+      costPrice: Math.max(0, parseAmountInput(costPrice, currency)),
+      sellPrice: Math.max(0, parseAmountInput(sellPrice, currency)),
       stock: Math.max(0, Number(stock) || 0),
       minStock: Math.max(0, Number(minStock) || 0),
       unit: unit.trim().slice(0, SCHEMA_LIMITS.MAX_UNIT) || 'pcs',
@@ -184,33 +184,35 @@ export const BusinessInventoryView: React.FC<Props> = ({
             />
             <div>
               <input
-                type="number"
+                type="text"
+                inputMode={currency === 'USD' ? 'decimal' : 'numeric'}
+                autoComplete="off"
                 required
-                min={0}
                 placeholder={t.costPrice}
                 value={costPrice}
-                onChange={(e) => setCostPrice(e.target.value)}
+                onChange={(e) => setCostPrice(e.target.value.replace(/[^0-9.,\s]/g, ''))}
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono"
               />
-              {Number(costPrice) > 0 && (
-                <div className="mt-1 text-[11px] italic text-teal-700 dark:text-teal-400 leading-snug">
-                  {formatCurrencyInWords(Number(costPrice), currency, t.langCode)}
+              {parseAmountInput(costPrice, currency) > 0 && (
+                <div className="mt-1 text-[11px] italic text-teal-700 dark:text-teal-400 leading-snug break-words">
+                  {formatCurrencyInWords(costPrice, currency, t.langCode)}
                 </div>
               )}
             </div>
             <div>
               <input
-                type="number"
+                type="text"
+                inputMode={currency === 'USD' ? 'decimal' : 'numeric'}
+                autoComplete="off"
                 required
-                min={0}
                 placeholder={t.sellPrice}
                 value={sellPrice}
-                onChange={(e) => setSellPrice(e.target.value)}
+                onChange={(e) => setSellPrice(e.target.value.replace(/[^0-9.,\s]/g, ''))}
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono"
               />
-              {Number(sellPrice) > 0 && (
-                <div className="mt-1 text-[11px] italic text-teal-700 dark:text-teal-400 leading-snug">
-                  {formatCurrencyInWords(Number(sellPrice), currency, t.langCode)}
+              {parseAmountInput(sellPrice, currency) > 0 && (
+                <div className="mt-1 text-[11px] italic text-teal-700 dark:text-teal-400 leading-snug break-words">
+                  {formatCurrencyInWords(sellPrice, currency, t.langCode)}
                 </div>
               )}
             </div>

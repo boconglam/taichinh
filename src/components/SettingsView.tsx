@@ -15,7 +15,7 @@ import {
   Trash2,
   UserCheck,
 } from 'lucide-react';
-import { formatCurrencyInWords, type TranslationDict } from '../i18n/translations';
+import { formatCurrencyInWords, parseAmountInput, type TranslationDict } from '../i18n/translations';
 import {
   hasBackupPin,
   hasRegisteredBiometric,
@@ -273,10 +273,16 @@ export const SettingsView: React.FC<Props> = ({
             )}
           </div>
           <input
-            type="number"
-            min={0}
-            value={profile.monthlyBudget}
-            onChange={(e) => onUpdateProfile({ monthlyBudget: Math.max(0, Number(e.target.value) || 0) })}
+            type="text"
+            inputMode={profile.currency === 'USD' ? 'decimal' : 'numeric'}
+            autoComplete="off"
+            value={profile.monthlyBudget ? String(profile.monthlyBudget) : ''}
+            onChange={(e) =>
+              onUpdateProfile({
+                monthlyBudget: Math.max(0, parseAmountInput(e.target.value, profile.currency)),
+              })
+            }
+            placeholder="0"
             className="w-44 px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-xs font-mono text-right text-slate-900 dark:text-zinc-100"
           />
         </div>

@@ -12,7 +12,7 @@ import {
   TrendingUp,
   X,
 } from 'lucide-react';
-import { formatCurrency, formatCurrencyInWords, type TranslationDict } from '../i18n/translations';
+import { formatCurrency, formatCurrencyInWords, parseAmountInput, type TranslationDict } from '../i18n/translations';
 import { exportReportToExcel, exportReportToPdf } from '../lib/exportReports';
 import { buildVietQrPayload, renderQrToDataUrl, type BankOption } from '../lib/qrUtils';
 import {
@@ -188,8 +188,14 @@ export const OverviewView: React.FC<Props> = ({
   };
 
   const handleSaveProductPricing = (item: InventoryItem) => {
-    const nextCost = Math.max(0, Math.min(SCHEMA_LIMITS.MAX_AMOUNT, Number(editCostPrice) || 0));
-    const nextSell = Math.max(0, Math.min(SCHEMA_LIMITS.MAX_AMOUNT, Number(editSellPrice) || 0));
+    const nextCost = Math.max(
+      0,
+      Math.min(SCHEMA_LIMITS.MAX_AMOUNT, parseAmountInput(editCostPrice, currency))
+    );
+    const nextSell = Math.max(
+      0,
+      Math.min(SCHEMA_LIMITS.MAX_AMOUNT, parseAmountInput(editSellPrice, currency))
+    );
     onSaveInventory(
       {
         sku: item.sku,
@@ -586,13 +592,23 @@ export const OverviewView: React.FC<Props> = ({
                         </td>
                         <td className="py-2.5 px-3 text-right font-mono tabular-nums text-xs">
                           {isEditing ? (
-                            <input
-                              type="number"
-                              min={0}
-                              value={editCostPrice}
-                              onChange={(e) => setEditCostPrice(e.target.value)}
-                              className="w-24 px-2 py-1 rounded border border-teal-500 bg-white dark:bg-zinc-950 text-right font-mono text-xs"
-                            />
+                            <div className="space-y-1">
+                              <input
+                                type="text"
+                                inputMode={currency === 'USD' ? 'decimal' : 'numeric'}
+                                autoComplete="off"
+                                value={editCostPrice}
+                                onChange={(e) =>
+                                  setEditCostPrice(e.target.value.replace(/[^0-9.,\s]/g, ''))
+                                }
+                                className="w-24 px-2 py-1 rounded border border-teal-500 bg-white dark:bg-zinc-950 text-right font-mono text-xs"
+                              />
+                              {parseAmountInput(editCostPrice, currency) > 0 && (
+                                <div className="font-sans text-[10px] italic text-teal-700 dark:text-teal-400 leading-tight max-w-[140px] ml-auto whitespace-normal">
+                                  {formatCurrencyInWords(editCostPrice, currency, t.langCode)}
+                                </div>
+                              )}
+                            </div>
                           ) : (
                             <span className="text-amber-600 dark:text-amber-400 font-medium">
                               {formatCurrency(item.costPrice, currency, hideAmounts)}
@@ -601,13 +617,23 @@ export const OverviewView: React.FC<Props> = ({
                         </td>
                         <td className="py-2.5 px-3 text-right font-mono tabular-nums text-xs">
                           {isEditing ? (
-                            <input
-                              type="number"
-                              min={0}
-                              value={editSellPrice}
-                              onChange={(e) => setEditSellPrice(e.target.value)}
-                              className="w-24 px-2 py-1 rounded border border-teal-500 bg-white dark:bg-zinc-950 text-right font-mono text-xs"
-                            />
+                            <div className="space-y-1">
+                              <input
+                                type="text"
+                                inputMode={currency === 'USD' ? 'decimal' : 'numeric'}
+                                autoComplete="off"
+                                value={editSellPrice}
+                                onChange={(e) =>
+                                  setEditSellPrice(e.target.value.replace(/[^0-9.,\s]/g, ''))
+                                }
+                                className="w-24 px-2 py-1 rounded border border-teal-500 bg-white dark:bg-zinc-950 text-right font-mono text-xs"
+                              />
+                              {parseAmountInput(editSellPrice, currency) > 0 && (
+                                <div className="font-sans text-[10px] italic text-teal-700 dark:text-teal-400 leading-tight max-w-[140px] ml-auto whitespace-normal">
+                                  {formatCurrencyInWords(editSellPrice, currency, t.langCode)}
+                                </div>
+                              )}
+                            </div>
                           ) : (
                             <span className="text-slate-900 dark:text-zinc-100 font-medium">
                               {formatCurrency(item.sellPrice, currency, hideAmounts)}
@@ -747,7 +773,7 @@ export const OverviewView: React.FC<Props> = ({
                         {formatCurrency(tx.amount, currency, hideAmounts)}
                       </div>
                       {!hideAmounts && (
-                        <div className="text-[11px] italic text-slate-500 dark:text-zinc-400 max-w-[220px] ml-auto truncate">
+                        <div className="text-[11px] italic text-slate-500 dark:text-zinc-400 whitespace-normal leading-snug min-w-[140px] max-w-[220px] ml-auto">
                           {formatCurrencyInWords(tx.amount, currency, t.langCode, hideAmounts)}
                         </div>
                       )}

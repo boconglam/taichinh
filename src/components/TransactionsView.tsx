@@ -217,7 +217,7 @@ export const TransactionsView: React.FC<Props> = ({
                         {formatCurrency(tx.amount, currency, hideAmounts)}
                       </div>
                       {!hideAmounts && (
-                        <div className="text-[11px] italic text-slate-500 dark:text-zinc-400 max-w-[220px] ml-auto truncate">
+                        <div className="text-[11px] italic text-slate-500 dark:text-zinc-400 whitespace-normal leading-snug min-w-[140px] max-w-[220px] ml-auto">
                           {formatCurrencyInWords(tx.amount, currency, t.langCode, hideAmounts)}
                         </div>
                       )}

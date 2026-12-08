@@ -161,17 +161,63 @@ const EN_CURRENCY_UNIT: Record<CurrencyCode, { singular: string; plural: string 
   KRW: { singular: 'won', plural: 'won' },
 };
 
+export function parseAmountInput(
+  value: string | number | null | undefined,
+  currency: CurrencyCode = 'VND'
+): number {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : 0;
+  }
+  if (!value) return 0;
+
+  const trimmed = String(value).trim();
+  if (!trimmed) return 0;
+
+  const isNegative = trimmed.startsWith('-');
+  const unsigned = trimmed.replace(/[^0-9.,]/g, '');
+  if (!unsigned) return 0;
+
+  let parsed = 0;
+  if (currency === 'USD') {
+    const lastDot = unsigned.lastIndexOf('.');
+    const lastComma = unsigned.lastIndexOf(',');
+    const sepIdx = Math.max(lastDot, lastComma);
+    const afterSep = sepIdx >= 0 ? unsigned.slice(sepIdx + 1) : '';
+    const sepCount = (unsigned.match(/[.,]/g) || []).length;
+
+    // Treat single separator followed by 1-2 digits as decimal point
+    if (sepIdx >= 0 && afterSep.length > 0 && afterSep.length <= 2 && sepCount === 1) {
+      const normalized = `${unsigned.slice(0, sepIdx).replace(/[.,]/g, '')}.${afterSep}`;
+      parsed = Number(normalized);
+    } else if (lastDot > lastComma && afterSep.length > 0 && afterSep.length <= 2) {
+      const normalized = `${unsigned.slice(0, lastDot).replace(/[.,]/g, '')}.${afterSep}`;
+      parsed = Number(normalized);
+    } else {
+      parsed = Number(unsigned.replace(/[.,]/g, ''));
+    }
+  } else {
+    // VND, JPY, KRW are integer currencies; dots/commas on mobile keypads are thousand separators
+    parsed = Number(unsigned.replace(/[.,]/g, ''));
+  }
+
+  if (!Number.isFinite(parsed)) return 0;
+  return isNegative ? -parsed : parsed;
+}
+
 export function formatCurrencyInWords(
-  amount: number,
+  amount: number | string,
   currency: CurrencyCode = 'VND',
   language: LanguageCode = 'vi',
   hideAmounts = false
 ): string {
   if (hideAmounts) return '••••••••';
-  if (!Number.isFinite(amount)) return '';
 
-  const isNegative = amount < 0;
-  const absVal = Math.abs(amount);
+  const numericAmount =
+    typeof amount === 'string' ? parseAmountInput(amount, currency) : amount;
+  if (!Number.isFinite(numericAmount)) return '';
+
+  const isNegative = numericAmount < 0;
+  const absVal = Math.abs(numericAmount);
   const whole = Math.floor(currency === 'USD' ? absVal : Math.round(absVal));
   const cents = currency === 'USD' ? Math.round((absVal - whole) * 100) : 0;
 

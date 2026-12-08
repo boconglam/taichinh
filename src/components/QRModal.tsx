@@ -14,7 +14,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { formatCurrencyInWords, type TranslationDict } from '../i18n/translations';
+import { formatCurrencyInWords, parseAmountInput, type TranslationDict } from '../i18n/translations';
 import {
   buildBankTransferDeepLink,
   buildVietQrPayload,
@@ -100,7 +100,7 @@ export const QRModal: React.FC<Props> = ({
     const payload = buildVietQrPayload({
       bankBin,
       accountNumber,
-      amount: Number(amount) || 0,
+      amount: parseAmountInput(amount, currency),
       note,
     });
     renderQrToDataUrl(payload).then((url) => {
@@ -109,7 +109,7 @@ export const QRModal: React.FC<Props> = ({
     return () => {
       active = false;
     };
-  }, [isOpen, tab, bankBin, accountNumber, amount, note]);
+  }, [isOpen, tab, bankBin, accountNumber, amount, note, currency]);
 
   const stopCamera = () => {
     if (rafRef.current) {
@@ -212,7 +212,7 @@ export const QRModal: React.FC<Props> = ({
   };
 
   const buildCurrentParsed = (): ParsedQrPayment => {
-    const numericAmount = Number(scanAmount);
+    const numericAmount = parseAmountInput(scanAmount, currency);
     const matchedBank = banks.find((b) => b.bin === scanBin);
     const bankLabel = matchedBank?.shortName || scanBin;
     const baseNote = scanNote.trim() || 'Thanh toán QR';
@@ -230,7 +230,7 @@ export const QRModal: React.FC<Props> = ({
   };
 
   const handleAllowAndLaunchBankApp = () => {
-    const numericAmount = Number(scanAmount);
+    const numericAmount = parseAmountInput(scanAmount, currency);
     const deepLink = buildBankTransferDeepLink({
       appId: selectedAppId,
       bankBin: scanBin,
@@ -256,7 +256,9 @@ export const QRModal: React.FC<Props> = ({
   const recipientBankOption = banks.find((b) => b.bin === scanBin);
   const selectedApp =
     VIETNAM_BANK_APPS.find((a) => a.appId === selectedAppId) || VIETNAM_BANK_APPS[0];
-  const displayAmount = Number(scanAmount) > 0 ? Number(scanAmount) : parsedResult?.amount || 0;
+  const parsedGenerateAmount = parseAmountInput(amount, currency);
+  const parsedScanAmount = parseAmountInput(scanAmount, currency);
+  const displayAmount = parsedScanAmount > 0 ? parsedScanAmount : parsedResult?.amount || 0;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
@@ -366,15 +368,17 @@ export const QRModal: React.FC<Props> = ({
                   {t.amount}
                 </label>
                 <input
-                  type="number"
-                  min={0}
+                  type="text"
+                  inputMode={currency === 'USD' ? 'decimal' : 'numeric'}
+                  autoComplete="off"
                   value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
+                  onChange={(e) => setAmount(e.target.value.replace(/[^0-9.,\s]/g, ''))}
                   className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-sm font-mono text-slate-900 dark:text-zinc-100"
                 />
-                {Number(amount) > 0 && (
-                  <p className="mt-1 text-[11px] italic text-teal-700 dark:text-teal-400 leading-snug">
-                    {formatCurrencyInWords(Number(amount), currency, t.langCode)}
+                {parsedGenerateAmount > 0 && (
+                  <p className="mt-1 text-[11px] italic text-teal-700 dark:text-teal-400 leading-snug break-words">
+                    {t.amountInWordsLabel}:{' '}
+                    {formatCurrencyInWords(parsedGenerateAmount, currency, t.langCode)}
                   </p>
                 )}
               </div>
@@ -566,11 +570,12 @@ export const QRModal: React.FC<Props> = ({
                       {t.amount}
                     </label>
                     <input
-                      type="number"
-                      min={0}
+                      type="text"
+                      inputMode={currency === 'USD' ? 'decimal' : 'numeric'}
+                      autoComplete="off"
                       value={scanAmount}
                       placeholder={t.transferAmountHint}
-                      onChange={(e) => setScanAmount(e.target.value)}
+                      onChange={(e) => setScanAmount(e.target.value.replace(/[^0-9.,\s]/g, ''))}
                       className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-mono text-slate-900 dark:text-zinc-100"
                     />
                   </div>

@@ -8,7 +8,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
-import { formatCurrency, formatCurrencyInWords, type TranslationDict } from '../i18n/translations';
+import { formatCurrency, formatCurrencyInWords, parseAmountInput, type TranslationDict } from '../i18n/translations';
 import {
   SCHEMA_LIMITS,
   type CurrencyCode,
@@ -70,7 +70,7 @@ export const DebtsRemindersView: React.FC<Props> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const numeric = Number(amount);
+    const numeric = parseAmountInput(amount, currency);
     if (!counterparty.trim() || !numeric || numeric <= 0) return;
     onAddDebt({
       direction,
@@ -192,17 +192,18 @@ export const DebtsRemindersView: React.FC<Props> = ({
           />
           <div>
             <input
-              type="number"
+              type="text"
+              inputMode={currency === 'USD' ? 'decimal' : 'numeric'}
+              autoComplete="off"
               required
-              min={1}
               placeholder={t.totalAmount}
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onChange={(e) => setAmount(e.target.value.replace(/[^0-9.,\s]/g, ''))}
               className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-xs font-mono"
             />
-            {Number(amount) > 0 && (
-              <div className="mt-1 text-[11px] italic text-teal-700 dark:text-teal-400 leading-snug">
-                {formatCurrencyInWords(Number(amount), currency, t.langCode)}
+            {parseAmountInput(amount, currency) > 0 && (
+              <div className="mt-1 text-[11px] italic text-teal-700 dark:text-teal-400 leading-snug break-words">
+                {formatCurrencyInWords(amount, currency, t.langCode)}
               </div>
             )}
           </div>
@@ -278,7 +279,7 @@ export const DebtsRemindersView: React.FC<Props> = ({
                         {formatCurrency(remaining, currency, hideAmounts)}
                       </div>
                       {!hideAmounts && (
-                        <div className="text-[11px] italic text-slate-500 dark:text-zinc-400 max-w-[200px] ml-auto truncate">
+                        <div className="text-[11px] italic text-slate-500 dark:text-zinc-400 whitespace-normal leading-snug min-w-[140px] max-w-[200px] ml-auto">
                           {formatCurrencyInWords(remaining, currency, t.langCode, hideAmounts)}
                         </div>
                       )}
@@ -341,7 +342,8 @@ export const DebtsRemindersView: React.FC<Props> = ({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              const val = Math.max(1, Number(payInput) || 0);
+              const remainingMax = Math.max(1, payingDebt.amount - payingDebt.paidAmount);
+              const val = Math.min(remainingMax, Math.max(1, parseAmountInput(payInput, currency)));
               onPayDebt(payingDebt, val);
               setPayingDebt(null);
             }}
@@ -353,18 +355,18 @@ export const DebtsRemindersView: React.FC<Props> = ({
             <div>
               <label className="block text-xs text-slate-500 mb-1">{t.amount}</label>
               <input
-                type="number"
+                type="text"
+                inputMode={currency === 'USD' ? 'decimal' : 'numeric'}
+                autoComplete="off"
                 required
-                min={1}
-                max={Math.max(1, payingDebt.amount - payingDebt.paidAmount)}
                 value={payInput}
-                onChange={(e) => setPayInput(e.target.value)}
+                onChange={(e) => setPayInput(e.target.value.replace(/[^0-9.,\s]/g, ''))}
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-sm"
               />
-              {Number(payInput) > 0 && (
-                <p className="mt-1 text-xs italic text-teal-700 dark:text-teal-400 leading-snug">
+              {parseAmountInput(payInput, currency) > 0 && (
+                <p className="mt-1 text-xs italic text-teal-700 dark:text-teal-400 leading-snug break-words">
                   {t.amountInWordsLabel}:{' '}
-                  {formatCurrencyInWords(Number(payInput), currency, t.langCode)}
+                  {formatCurrencyInWords(payInput, currency, t.langCode)}
                 </p>
               )}
             </div>
